@@ -7,7 +7,7 @@ import threading
 
 APP_NAME = "GlassConvert"
 APP_TITLE = "Glass Convert"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 ALL_IMAGE_FORMATS = ["JPG", "PNG", "WEBP", "TIFF", "AVIF", "HEIC", "BMP", "PDF", "GIF", "ICO"]
 

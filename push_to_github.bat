@@ -25,7 +25,7 @@ git config user.name >nul 2>nul || git config user.name "berikkqw"
 git config user.email >nul 2>nul || git config user.email "berikkqw@users.noreply.github.com"
 
 git add -A
-git commit -m "Glass Convert 1.1.0" || echo (nothing new to commit)
+git commit -m "Glass Convert update" || echo (nothing new to commit)
 
 echo.
 echo Uploading to GitHub (a browser window may ask you to sign in)...

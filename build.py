@@ -8,6 +8,13 @@ import shutil
 import subprocess
 import sys
 
+# Windows консолі (cp1252) қазақ әріптерін көрсете алмайды — UTF-8 қосамыз
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 from config import VERSION  # noqa: E402
@@ -77,7 +84,7 @@ def main():
         sys.exit(2)
     subprocess.check_call([iscc, f"/DMyAppVersion={VERSION}", "installer.iss"])
     out = sorted(glob.glob(os.path.join(ROOT, "Output", f"GlassConvert-Setup-{VERSION}.exe")))
-    print("\nДАЙЫН:", out[-1] if out else "Output\\")
+    print("\nDONE:", out[-1] if out else "Output\\")
 
 
 if __name__ == "__main__":
