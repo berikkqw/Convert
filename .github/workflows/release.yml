@@ -1,0 +1,56 @@
+# Тег жібергенде (мысалы: git tag v1.2.0 && git push --tags) GitHub өзі Windows-та
+# орнатқыш жинап, Release-ке салады. Бағдарлама осы Release-тен жаңартуды табады.
+name: Build installer
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install libraries
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install python-docx pdf2docx onnxruntime rembg pyinstaller
+
+      - name: Install Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Check version matches tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: python
+        run: |
+          import os, sys
+          sys.path.insert(0, ".")
+          from config import VERSION
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          assert tag == VERSION, f"config.VERSION={VERSION} but tag={tag}"
+
+      - name: Build
+        run: python build.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassConvert-Setup
+          path: Output/*.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Output/*.exe
+          generate_release_notes: true
